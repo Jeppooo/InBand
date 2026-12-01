@@ -196,7 +196,7 @@ fun MainScreen() {
                 NavigationItem.HOME -> HomeScreen()
                 NavigationItem.SEARCH -> SearchScreen()
                 NavigationItem.MESSAGES -> DirectMessagesScreen()
-                NavigationItem.PROFILE -> ProfileScreen()
+                NavigationItem.PROFILE -> ProfileScreen(accountType = selectedRole)
                 NavigationItem.SETTINGS -> SettingsScreen()
             }
         }
@@ -536,14 +536,48 @@ fun SearchScreen() {
 }
 
 @Composable
-fun ProfileScreen() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+fun ProfileScreen(accountType: String? = null) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         Text(
             text = "Profile Screen",
             fontSize = 20.sp,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onBackground
         )
+
+        if (accountType != null) {
+            Text(
+                text = "Account Type: $accountType",
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (accountType == "Musician") {
+            Button(
+                onClick = { /* Handle Create Band */ },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFF2A4B),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Create Band",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
     }
 }
 
@@ -572,7 +606,7 @@ fun SettingsScreen() {
 }
 @Composable
 fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
-    val roles = listOf("Band", "Musician", "Music school", "Gig venue")
+    val roles = listOf("Musician", "Music school", "Gig venue")
 
     Column(
         modifier = Modifier

@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
@@ -123,8 +124,14 @@ fun MainScreen() {
     ) { currentScreen ->
         when (currentScreen) {
             "roles" -> RoleSelectionScreen(onRoleSelected = { selectedRole = it })
-            "musician-login" -> MusicianLoginScreen(onContinue = { musicianLoginComplete = true })
-            "musician-password" -> MusicianPasswordScreen(onContinue = { musicianPasswordComplete = true })
+            "musician-login" -> MusicianLoginScreen(
+                onContinue = { musicianLoginComplete = true },
+                onBack = { selectedRole = null }
+            )
+            "musician-password" -> MusicianPasswordScreen(
+                onContinue = { musicianPasswordComplete = true },
+                onBack = { musicianLoginComplete = false }
+            )
             "subscription" -> SubscriptionScreen(onSubscriptionSelected = { selectedSubscription = it })
             else -> Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -199,7 +206,7 @@ fun MainScreen() {
 }
 
 @Composable
-fun MusicianLoginScreen(onContinue: () -> Unit) {
+fun MusicianLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
     var firstName by remember { mutableStateOf("") }
     var lastName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -221,12 +228,24 @@ fun MusicianLoginScreen(onContinue: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Musician login",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFF4F4F6)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color(0xFFF4F4F6)
+                )
+            }
+            Text(
+                text = "Musician login",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFF4F4F6)
+            )
+        }
         Text(
             text = "Enter your details to continue",
             fontSize = 16.sp,
@@ -282,7 +301,7 @@ fun MusicianLoginScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-fun MusicianPasswordScreen(onContinue: () -> Unit) {
+fun MusicianPasswordScreen(onContinue: () -> Unit, onBack: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -300,12 +319,24 @@ fun MusicianPasswordScreen(onContinue: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "Create Password",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFF4F4F6)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color(0xFFF4F4F6)
+                )
+            }
+            Text(
+                text = "Create Password",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFF4F4F6)
+            )
+        }
         Text(
             text = "Set up a password for your musician account",
             fontSize = 16.sp,

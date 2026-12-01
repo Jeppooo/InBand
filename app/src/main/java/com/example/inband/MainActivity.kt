@@ -105,6 +105,8 @@ fun MainScreen() {
     var selectedRole by remember { mutableStateOf<String?>(null) }
     var musicianLoginComplete by remember { mutableStateOf(false) }
     var musicianPasswordComplete by remember { mutableStateOf(false) }
+    var venueLoginComplete by remember { mutableStateOf(false) }
+    var venuePasswordComplete by remember { mutableStateOf(false) }
     var selectedSubscription by remember { mutableStateOf<String?>(null) }
     var selectedItem by remember { mutableStateOf(NavigationItem.HOME) }
     val bottomNavItems = listOf(NavigationItem.HOME, NavigationItem.SEARCH, NavigationItem.MESSAGES, NavigationItem.PROFILE)
@@ -114,6 +116,9 @@ fun MainScreen() {
         selectedRole == "Musician" && !musicianLoginComplete -> "musician-login"
         selectedRole == "Musician" && !musicianPasswordComplete -> "musician-password"
         selectedRole == "Musician" && selectedSubscription == null -> "subscription"
+        selectedRole == "Gig venue" && !venueLoginComplete -> "venue-login"
+        selectedRole == "Gig venue" && !venuePasswordComplete -> "venue-password"
+        selectedRole == "Gig venue" && selectedSubscription == null -> "subscription"
         else -> "main"
     }
 
@@ -131,6 +136,14 @@ fun MainScreen() {
             "musician-password" -> MusicianPasswordScreen(
                 onContinue = { musicianPasswordComplete = true },
                 onBack = { musicianLoginComplete = false }
+            )
+            "venue-login" -> GigVenueLoginScreen(
+                onContinue = { venueLoginComplete = true },
+                onBack = { selectedRole = null }
+            )
+            "venue-password" -> MusicianPasswordScreen(
+                onContinue = { venuePasswordComplete = true },
+                onBack = { venueLoginComplete = false }
             )
             "subscription" -> SubscriptionScreen(onSubscriptionSelected = { selectedSubscription = it })
             else -> Scaffold(
@@ -282,6 +295,88 @@ fun MusicianLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
         if(!birthDateCorrect){
             Text("Invalid birth date", color = Color.Red, style = MaterialTheme.typography.bodySmall)
         }
+
+        Button(
+            onClick = onContinue,
+            enabled = canContinue,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFFF2A4B),
+                contentColor = Color.White
+            )
+        ) {
+            Text("Continue")
+        }
+    }
+}
+
+@Composable
+fun GigVenueLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
+    var companyName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var vatNumber by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var cap by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var emailCorrect by remember { mutableStateOf(true) }
+
+    val canContinue = listOf(companyName, email, vatNumber, city, cap, address)
+        .all { it.isNotBlank() } && checkAtEmail(email)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF17171D))
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color(0xFFF4F4F6)
+                )
+            }
+            Text(
+                text = "Gig venue login",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFF4F4F6)
+            )
+        }
+        Text(
+            text = "Enter your venue details to continue",
+            fontSize = 16.sp,
+            color = Color(0xFFB8B8C2)
+        )
+
+        ProfileTextField("Company name", companyName, { companyName = it })
+        ProfileTextField(
+            label = "Email",
+            value = email,
+            onValueChange = {
+                email = it
+                emailCorrect = checkAtEmail(it)
+            },
+            keyboardType = KeyboardType.Email
+        )
+        if (!emailCorrect) {
+            Text("Invalid email", color = Color.Red, style = MaterialTheme.typography.bodySmall)
+        }
+
+        ProfileTextField("VAT number", vatNumber, { vatNumber = it }, KeyboardType.Number)
+        ProfileTextField("City", city, { city = it })
+        ProfileTextField("CAP", cap, { cap = it }, KeyboardType.Number)
+        ProfileTextField("Address", address, { address = it })
 
         Button(
             onClick = onContinue,

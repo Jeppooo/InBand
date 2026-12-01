@@ -624,9 +624,9 @@ data class SubscriptionPlan(val name: String, val price: String)
 @Composable
 fun SubscriptionScreen(onSubscriptionSelected: (String) -> Unit){
     val subscriptions = listOf(
-        SubscriptionPlan("Basic Plan", "5,99€/mo"),
-        SubscriptionPlan("Plus Plan", "12,99€/mo"),
-        SubscriptionPlan("Premium Plan", "15,99€/mo")
+        SubscriptionPlan("Basic Plan", "3,99€/mo"),
+        SubscriptionPlan("Plus Plan", "8,99€/mo"),
+        SubscriptionPlan("Premium Plan", "10,99€/mo")
     )
     Column(modifier = Modifier
         .fillMaxSize()

@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.inband.ui.theme.InBandTheme
@@ -748,14 +749,28 @@ fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
     }
 }
 
-data class SubscriptionPlan(val name: String, val price: String)
+data class SubscriptionPlan(
+    val name: String,
+    val price: String,
+    val description: String = ""
+)
 
 @Composable
 fun SubscriptionScreen(onSubscriptionSelected: (String) -> Unit){
     val subscriptions = listOf(
-        SubscriptionPlan("Basic Plan", "3,99€/mo"),
-        SubscriptionPlan("Plus Plan", "8,99€/mo"),
-        SubscriptionPlan("Premium Plan", "10,99€/mo")
+        SubscriptionPlan(
+            name = "Basic Plan",
+            price = "3,99€/mo",
+            description = "Direct messages, search venues and music schools"
+        ),
+        SubscriptionPlan(
+            name = "Plus Plan",
+            price = "8,99€/mo"
+        ),
+        SubscriptionPlan(
+            name = "Premium Plan",
+            price = "10,99€/mo"
+        )
     )
     Column(modifier = Modifier
         .fillMaxSize()
@@ -776,7 +791,7 @@ fun SubscriptionScreen(onSubscriptionSelected: (String) -> Unit){
                                 onClick = { onSubscriptionSelected(plan.name) },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(120.dp)
+                                    .height(150.dp)
                                     .padding(6.dp),
                                 shape = RoundedCornerShape(20.dp),
                                 border = BorderStroke(2.dp, Color(0xFFFF2A4B)),
@@ -788,19 +803,32 @@ fun SubscriptionScreen(onSubscriptionSelected: (String) -> Unit){
                             {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
+                                    verticalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(4.dp)
                                 ) {
                                     Text(
                                         text = plan.name,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 16.sp
+                                        fontSize = 16.sp,
+                                        textAlign = TextAlign.Center
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = plan.price,
                                         fontSize = 14.sp,
-                                        color = Color(0xFFB8B8C2)
+                                        color = Color(0xFFB8B8C2),
+                                        textAlign = TextAlign.Center
                                     )
+                                    if (plan.description.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = plan.description,
+                                            fontSize = 11.sp,
+                                            color = Color(0xFFB8B8C2),
+                                            textAlign = TextAlign.Center,
+                                            lineHeight = 13.sp
+                                        )
+                                    }
                                 }
                             }
                         }

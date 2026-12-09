@@ -108,6 +108,8 @@ fun MainScreen() {
     var musicianPasswordComplete by remember { mutableStateOf(false) }
     var venueLoginComplete by remember { mutableStateOf(false) }
     var venuePasswordComplete by remember { mutableStateOf(false) }
+    var schoolLoginComplete by remember { mutableStateOf(false) }
+    var schoolPasswordComplete by remember { mutableStateOf(false) }
     var selectedSubscription by remember { mutableStateOf<String?>(null) }
     var selectedItem by remember { mutableStateOf(NavigationItem.HOME) }
     val bottomNavItems = listOf(NavigationItem.HOME, NavigationItem.SEARCH, NavigationItem.MESSAGES, NavigationItem.PROFILE)
@@ -117,9 +119,15 @@ fun MainScreen() {
         selectedRole == "Musician" && !musicianLoginComplete -> "musician-login"
         selectedRole == "Musician" && !musicianPasswordComplete -> "musician-password"
         selectedRole == "Musician" && selectedSubscription == null -> "subscription"
+
         selectedRole == "Gig venue" && !venueLoginComplete -> "venue-login"
         selectedRole == "Gig venue" && !venuePasswordComplete -> "venue-password"
         selectedRole == "Gig venue" && selectedSubscription == null -> "subscription"
+
+        selectedRole == "Music school" && !schoolLoginComplete -> "school-login"
+        selectedRole == "Music school" && !schoolPasswordComplete -> "school-password"
+        selectedRole == "Music school" && selectedSubscription == null -> "subscription"
+
         else -> "main"
     }
 
@@ -145,6 +153,14 @@ fun MainScreen() {
             "venue-password" -> MusicianPasswordScreen(
                 onContinue = { venuePasswordComplete = true },
                 onBack = { venueLoginComplete = false }
+            )
+            "school-login" -> MusicSchoolLoginScreen(
+                onContinue = { schoolLoginComplete = true },
+                onBack = { selectedRole = null }
+            )
+            "school-password" -> MusicianPasswordScreen(
+                onContinue = { schoolPasswordComplete = true },
+                onBack = { schoolLoginComplete = false }
             )
             "subscription" -> SubscriptionScreen(onSubscriptionSelected = { selectedSubscription = it })
             else -> Scaffold(
@@ -361,6 +377,88 @@ fun GigVenueLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
         )
 
         ProfileTextField("Company name", companyName, { companyName = it })
+        ProfileTextField(
+            label = "Email",
+            value = email,
+            onValueChange = {
+                email = it
+                emailCorrect = checkAtEmail(it)
+            },
+            keyboardType = KeyboardType.Email
+        )
+        if (!emailCorrect) {
+            Text("Invalid email", color = Color.Red, style = MaterialTheme.typography.bodySmall)
+        }
+
+        ProfileTextField("VAT number", vatNumber, { vatNumber = it }, KeyboardType.Number)
+        ProfileTextField("City", city, { city = it })
+        ProfileTextField("CAP", cap, { cap = it }, KeyboardType.Number)
+        ProfileTextField("Address", address, { address = it })
+
+        Button(
+            onClick = onContinue,
+            enabled = canContinue,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFFF2A4B),
+                contentColor = Color.White
+            )
+        ) {
+            Text("Continue")
+        }
+    }
+}
+
+@Composable
+fun MusicSchoolLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
+    var schoolName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var vatNumber by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var cap by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    var emailCorrect by remember { mutableStateOf(true) }
+
+    val canContinue = listOf(schoolName, email, vatNumber, city, cap, address)
+        .all { it.isNotBlank() } && checkAtEmail(email)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF17171D))
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color(0xFFF4F4F6)
+                )
+            }
+            Text(
+                text = "Music school login",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFF4F4F6)
+            )
+        }
+        Text(
+            text = "Enter your school details to continue",
+            fontSize = 16.sp,
+            color = Color(0xFFB8B8C2)
+        )
+
+        ProfileTextField("School name", schoolName, { schoolName = it })
         ProfileTextField(
             label = "Email",
             value = email,
@@ -765,11 +863,13 @@ fun SubscriptionScreen(onSubscriptionSelected: (String) -> Unit){
         ),
         SubscriptionPlan(
             name = "Plus Plan",
-            price = "8,99€/mo"
+            price = "8,99€/mo",
+            description = "All the feature from Basic, "
         ),
         SubscriptionPlan(
             name = "Premium Plan",
-            price = "10,99€/mo"
+            price = "10,99€/mo",
+            description = "All the features from Plus, sell and buy used instruments"
         )
     )
     Column(modifier = Modifier

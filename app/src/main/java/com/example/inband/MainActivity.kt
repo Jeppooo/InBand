@@ -21,11 +21,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.safeContent
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
@@ -56,7 +61,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -798,18 +802,57 @@ fun SettingsScreen() {
         )
     }
 }
+private data class RoleOption(
+    val title: String,
+    val description: String,
+    val icon: ImageVector
+)
+
 @Composable
 fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
-    val roles = listOf("Musician", "Music school", "Gig venue")
+    val roleOptions = listOf(
+        RoleOption(
+            title = "Musician",
+            description = "Connect with bands, venues, and perform live",
+            icon = Icons.Default.Person
+        ),
+        RoleOption(
+            title = "Music school",
+            description = "Promote courses and find talented students",
+            icon = Icons.Default.Home
+        ),
+        RoleOption(
+            title = "Gig venue",
+            description = "Book artists and manage live event listings",
+            icon = Icons.Default.Search
+        )
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF17171D))
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
+        Box(
+            modifier = Modifier
+                .size(64.dp)
+                .background(Color(0xFFFF2A4B).copy(alpha = 0.15f), shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Person,
+                contentDescription = null,
+                tint = Color(0xFFFF2A4B),
+                modifier = Modifier.size(32.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = "Welcome to InBand",
             fontSize = 28.sp,
@@ -818,28 +861,72 @@ fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "First, tell us who you are",
-            fontSize = 16.sp,
-            color = Color(0xFFB8B8C2)
+            text = "Select your account type to get started",
+            fontSize = 15.sp,
+            color = Color(0xFFB8B8C2),
+            textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(28.dp))
-        roles.chunked(2).forEach { roleRow ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                roleRow.forEach { role ->
-                    OutlinedButton(
-                        onClick = { onRoleSelected(role) },
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            roleOptions.forEach { option ->
+                Surface(
+                    onClick = { onRoleSelected(option.title) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color(0xFF23232D),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF2A4B).copy(alpha = 0.4f))
+                ) {
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(120.dp)
-                            .padding(6.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(2.dp, Color(0xFFFF2A4B)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = Color(0xFFFF2A4B)
-                        )
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(role)
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(Color(0xFFFF2A4B).copy(alpha = 0.12f), shape = RoundedCornerShape(14.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = option.icon,
+                                contentDescription = option.title,
+                                tint = Color(0xFFFF2A4B),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(16.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = option.title,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF4F4F6)
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = option.description,
+                                fontSize = 13.sp,
+                                color = Color(0xFFB8B8C2),
+                                lineHeight = 16.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = "Select",
+                            tint = Color(0xFFFF2A4B),
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }

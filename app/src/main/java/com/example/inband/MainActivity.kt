@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -42,7 +43,9 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -92,6 +95,7 @@ import com.example.inband.ui.theme.InBandTheme
 enum class NavigationItem(val title: String, val icon: ImageVector) {
     HOME("InBand", Icons.Default.Home),
     SEARCH("Search", Icons.Default.Search),
+    MARKETPLACE("Marketplace", Icons.Default.ShoppingCart),
     MESSAGES("Messages", Icons.Default.Email),
     PROFILE("Profile", Icons.Default.Person),
     SETTINGS("Settings", Icons.Default.Settings)
@@ -128,7 +132,13 @@ fun MainScreen() {
     var schoolPasswordComplete by remember { mutableStateOf(false) }
     var selectedSubscription by remember { mutableStateOf<String?>(null) }
     var selectedItem by remember { mutableStateOf(NavigationItem.HOME) }
-    val bottomNavItems = listOf(NavigationItem.HOME, NavigationItem.SEARCH, NavigationItem.MESSAGES, NavigationItem.PROFILE)
+    val bottomNavItems = listOf(
+        NavigationItem.HOME,
+        NavigationItem.SEARCH,
+        NavigationItem.MARKETPLACE,
+        NavigationItem.MESSAGES,
+        NavigationItem.PROFILE
+    )
 
     val screen = when {
         selectedRole == null -> "roles"
@@ -241,6 +251,7 @@ fun MainScreen() {
             when (selectedItem) {
                 NavigationItem.HOME -> HomeScreen()
                 NavigationItem.SEARCH -> SearchScreen()
+                NavigationItem.MARKETPLACE -> MarketplaceScreen()
                 NavigationItem.MESSAGES -> DirectMessagesScreen()
                 NavigationItem.PROFILE -> ProfileScreen(accountType = selectedRole)
                 NavigationItem.SETTINGS -> SettingsScreen()
@@ -1159,6 +1170,356 @@ private fun ProfileStatItem(label: String, value: String) {
         Text(text = value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Spacer(modifier = Modifier.height(2.dp))
         Text(text = label, fontSize = 12.sp, color = Color(0xFFB8B8C2))
+    }
+}
+
+private data class InstrumentListing(
+    val id: String,
+    val title: String,
+    val category: String,
+    val price: String,
+    val condition: String,
+    val seller: String,
+    val location: String,
+    val description: String,
+    val isFeatured: Boolean = false
+)
+
+@Composable
+fun MarketplaceScreen() {
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("All") }
+    var selectedListing by remember { mutableStateOf<InstrumentListing?>(null) }
+    var showSellDialog by remember { mutableStateOf(false) }
+
+    val categories = listOf("All", "Guitars", "Drums", "Amplifiers", "Keyboards")
+
+    val listings = remember {
+        mutableStateListOf(
+            InstrumentListing(
+                id = "1",
+                title = "Fender Player Stratocaster",
+                category = "Guitars",
+                price = "550 €",
+                condition = "Used - Excellent",
+                seller = "Marco R.",
+                location = "Milan, IT",
+                description = "3-Color Sunburst finish, maple fretboard. Barely used in home studio, immaculate condition. Includes padded Fender gig bag.",
+                isFeatured = true
+            ),
+            InstrumentListing(
+                id = "2",
+                title = "Roland TD-17KVX V-Drums Kit",
+                category = "Drums",
+                price = "1.200 €",
+                condition = "Used - Very Good",
+                seller = "Sarah M.",
+                location = "Monza, IT",
+                description = "Electronic drum set with mesh heads, VH-10 stand-mounted hi-hat, and Bluetooth module. Double bass pedal included.",
+                isFeatured = true
+            ),
+            InstrumentListing(
+                id = "3",
+                title = "Marshall DSL40CR Tube Combo Amp",
+                category = "Amplifiers",
+                price = "620 €",
+                condition = "Refurbished",
+                seller = "Blue Note Studio",
+                location = "Milan, IT",
+                description = "40-Watt 1x12 EL34 valve combo guitar amplifier with 2 channels, digital reverb, and soft-touch footswitch.",
+                isFeatured = false
+            ),
+            InstrumentListing(
+                id = "4",
+                title = "Nord Stage 3 88-Key Synthesizer",
+                category = "Keyboards",
+                price = "2.800 €",
+                condition = "Used - Mint",
+                seller = "Alex R.",
+                location = "Bergamo, IT",
+                description = "Flagship 88-key weighted hammer action stage piano synth. Comes with original box, power cable, and sustain pedal.",
+                isFeatured = false
+            ),
+            InstrumentListing(
+                id = "5",
+                title = "Gibson Les Paul Studio 2021",
+                category = "Guitars",
+                price = "980 €",
+                condition = "Used - Good",
+                seller = "Dave K.",
+                location = "Milan, IT",
+                description = "Wine Red finish, 490R/498T humbucking pickups. Includes original Gibson hardshell case.",
+                isFeatured = false
+            )
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Marketplace",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                Text(
+                    text = "Buy & sell instruments with musicians near you",
+                    fontSize = 13.sp,
+                    color = Color(0xFFB8B8C2)
+                )
+            }
+            Button(
+                onClick = { showSellDialog = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFF2A4B),
+                    contentColor = Color.White
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Sell",
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Sell", fontWeight = FontWeight.Bold)
+            }
+        }
+
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search guitars, drums, amps...") },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Search",
+                    tint = Color(0xFFB8B8C2)
+                )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFF23232D),
+                unfocusedContainerColor = Color(0xFF23232D),
+                focusedIndicatorColor = Color(0xFFFF2A4B),
+                unfocusedIndicatorColor = Color.Transparent
+            )
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            categories.forEach { cat ->
+                val isSelected = selectedCategory == cat
+                Surface(
+                    onClick = { selectedCategory = cat },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) Color(0xFFFF2A4B) else Color(0xFF23232D),
+                    border = if (isSelected) null else BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                ) {
+                    Text(
+                        text = cat,
+                        color = if (isSelected) Color.White else Color(0xFFB8B8C2),
+                        fontSize = 13.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
+
+        val filteredListings = listings.filter { item ->
+            (selectedCategory == "All" || item.category.equals(selectedCategory, ignoreCase = true)) &&
+                    (searchQuery.isEmpty() || item.title.contains(searchQuery, ignoreCase = true) || item.category.contains(searchQuery, ignoreCase = true))
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            filteredListings.forEach { item ->
+                Surface(
+                    onClick = { selectedListing = item },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF23232D),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                color = Color(0xFFFF2A4B).copy(alpha = 0.15f),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = item.category.uppercase(),
+                                    color = Color(0xFFFF2A4B),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                            Text(
+                                text = item.price,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFF2A4B)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = item.title,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = item.description,
+                            fontSize = 13.sp,
+                            color = Color(0xFFB8B8C2),
+                            maxLines = 2
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Seller: ${item.seller} • 📍 ${item.location}",
+                                fontSize = 12.sp,
+                                color = Color(0xFF888898)
+                            )
+                            Text(
+                                text = item.condition,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF4CAF50)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (selectedListing != null) {
+        val detail = selectedListing!!
+        AlertDialog(
+            onDismissRequest = { selectedListing = null },
+            confirmButton = {
+                Button(
+                    onClick = { selectedListing = null },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF2A4B))
+                ) {
+                    Text("Contact Seller (${detail.seller})")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { selectedListing = null }) {
+                    Text("Close")
+                }
+            },
+            title = { Text(detail.title, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Price: ${detail.price}", fontWeight = FontWeight.Bold, color = Color(0xFFFF2A4B), fontSize = 18.sp)
+                    Text("Condition: ${detail.condition}", fontSize = 14.sp)
+                    Text("Seller: ${detail.seller} (${detail.location})", fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(detail.description, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            containerColor = Color(0xFF23232D)
+        )
+    }
+
+    if (showSellDialog) {
+        var newTitle by remember { mutableStateOf("") }
+        var newPrice by remember { mutableStateOf("") }
+        var newDesc by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showSellDialog = false },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (newTitle.isNotBlank() && newPrice.isNotBlank()) {
+                            listings.add(
+                                InstrumentListing(
+                                    id = (listings.size + 1).toString(),
+                                    title = newTitle,
+                                    category = "Guitars",
+                                    price = "$newPrice €",
+                                    condition = "Used - Good",
+                                    seller = "John Smith",
+                                    location = "Milan, IT",
+                                    description = newDesc.ifBlank { "No description provided." }
+                                )
+                            )
+                            showSellDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF2A4B))
+                ) {
+                    Text("Post Listing")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showSellDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+            title = { Text("Sell an Instrument", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = newTitle,
+                        onValueChange = { newTitle = it },
+                        label = { Text("Title (e.g. Fender Stratocaster)") },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = newPrice,
+                        onValueChange = { newPrice = it },
+                        label = { Text("Price (€)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = newDesc,
+                        onValueChange = { newDesc = it },
+                        label = { Text("Description") }
+                    )
+                }
+            },
+            containerColor = Color(0xFF23232D)
+        )
     }
 }
 

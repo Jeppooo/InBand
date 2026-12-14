@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
@@ -63,7 +65,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -253,15 +259,15 @@ fun MusicianLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
     val canContinue = listOf(firstName, lastName, email, phoneNumber, city, address, country, birthDate)
         .all { it.isNotBlank() }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF17171D))
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    DarkMusicBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -333,6 +339,7 @@ fun MusicianLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
         }
     }
 }
+}
 
 @Composable
 fun GigVenueLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
@@ -347,15 +354,15 @@ fun GigVenueLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
     val canContinue = listOf(companyName, email, vatNumber, city, cap, address)
         .all { it.isNotBlank() } && checkAtEmail(email)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF17171D))
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    DarkMusicBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -414,6 +421,7 @@ fun GigVenueLoginScreen(onContinue: () -> Unit, onBack: () -> Unit) {
             Text("Continue")
         }
     }
+}
 }
 
 @Composable
@@ -802,6 +810,89 @@ fun SettingsScreen() {
         )
     }
 }
+@Composable
+fun DarkMusicBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFF181822),
+                        Color(0xFF111117),
+                        Color(0xFF0C0C10)
+                    )
+                )
+            )
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFF2A4B).copy(alpha = 0.14f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.85f, size.height * 0.15f),
+                    radius = size.width * 0.75f
+                )
+            )
+
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFF7B2CBF).copy(alpha = 0.09f),
+                        Color.Transparent
+                    ),
+                    center = Offset(size.width * 0.15f, size.height * 0.85f),
+                    radius = size.width * 0.65f
+                )
+            )
+        }
+
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(0.04f)
+        ) {
+            val barWidth = 4.dp.toPx()
+            val spacing = 12.dp.toPx()
+            val startX = size.width * 0.08f
+            val centerY = size.height * 0.5f
+            val heights = listOf(35.dp, 75.dp, 125.dp, 55.dp, 105.dp, 155.dp, 85.dp, 135.dp, 65.dp, 115.dp, 45.dp, 95.dp, 145.dp, 75.dp)
+
+            heights.forEachIndexed { index, h ->
+                val x = startX + index * spacing
+                val hPx = h.toPx()
+                drawLine(
+                    color = Color.White,
+                    start = Offset(x, centerY - hPx / 2),
+                    end = Offset(x, centerY + hPx / 2),
+                    strokeWidth = barWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            val startRightX = size.width * 0.76f
+            heights.reversed().forEachIndexed { index, h ->
+                val x = startRightX + index * spacing
+                val hPx = h.toPx()
+                drawLine(
+                    color = Color.White,
+                    start = Offset(x, centerY - hPx / 2),
+                    end = Offset(x, centerY + hPx / 2),
+                    strokeWidth = barWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+
+        content()
+    }
+}
+
 private data class RoleOption(
     val title: String,
     val description: String,
@@ -828,15 +919,15 @@ fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
         )
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF17171D))
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+    DarkMusicBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
         Box(
             modifier = Modifier
                 .size(64.dp)
@@ -932,6 +1023,7 @@ fun RoleSelectionScreen(onRoleSelected: (String) -> Unit) {
             }
         }
     }
+}
 }
 
 data class SubscriptionPlan(

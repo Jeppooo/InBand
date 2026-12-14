@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,8 +34,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -42,6 +45,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +65,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -665,15 +671,282 @@ class DateVisualTransformation : VisualTransformation {
     }
 }
 
+private data class ChatConversation(
+    val id: String,
+    val name: String,
+    val avatarInitials: String,
+    val lastMessage: String,
+    val time: String,
+    val unreadCount: Int = 0,
+    val isOnline: Boolean = false,
+    val messages: List<ChatMessage> = emptyList()
+)
+
+private data class ChatMessage(
+    val sender: String,
+    val text: String,
+    val time: String,
+    val isFromMe: Boolean
+)
+
+private data class FeedPost(
+    val author: String,
+    val role: String,
+    val time: String,
+    val content: String,
+    val likes: Int
+)
+
+private data class FeaturedMusician(
+    val name: String,
+    val instrument: String,
+    val location: String
+)
+
 @Composable
 fun HomeScreen() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = "Home Screen",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+    val featuredMusicians = remember {
+        listOf(
+            FeaturedMusician("Sarah Miller", "Drummer • Pop/Rock", "Milan, IT"),
+            FeaturedMusician("Alex Rivera", "Bass Guitar • Jazz/Funk", "Monza, IT"),
+            FeaturedMusician("Marco Rossi", "Keyboardist • Indie", "Bergamo, IT")
         )
+    }
+
+    val feedPosts = remember {
+        listOf(
+            FeedPost(
+                author = "The Midnight Echoes",
+                role = "Indie Rock Band",
+                time = "2 hours ago",
+                content = "We're releasing our new single this Friday! 🎸 Looking for an opening acoustic act for our album release show at Alcatraz Milan.",
+                likes = 24
+            ),
+            FeedPost(
+                author = "Rock Academy Milan",
+                role = "Music School",
+                time = "5 hours ago",
+                content = "Summer Masterclass enrollment is officially OPEN! Learn advanced guitar techniques and stage presence with industry professionals.",
+                likes = 18
+            )
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = Color(0xFF23232D),
+            border = BorderStroke(1.dp, Color(0xFFFF2A4B).copy(alpha = 0.3f))
+        ) {
+            Row(
+                modifier = Modifier.padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .background(Color(0xFFFF2A4B), shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("JS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column {
+                    Text(
+                        text = "Welcome back, John Smith! 👋",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFF4F4F6)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Discover musicians, gigs, and schools nearby",
+                        fontSize = 13.sp,
+                        color = Color(0xFFB8B8C2)
+                    )
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "Featured Opportunities",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E28)),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, Color(0xFFFF2A4B).copy(alpha = 0.2f))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            color = Color(0xFFFF2A4B).copy(alpha = 0.15f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = "GIG OFFER",
+                                color = Color(0xFFFF2A4B),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                        Text("2 days left", fontSize = 12.sp, color = Color(0xFFB8B8C2))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Lead Vocalist & Guitarist needed for Weekend Festival",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Blue Note Venue • Milan, Italy",
+                        fontSize = 13.sp,
+                        color = Color(0xFFB8B8C2)
+                    )
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "Musicians Looking for Bands",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                featuredMusicians.forEach { musician ->
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF23232D),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(Color(0xFF333342), shape = CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = musician.name.take(1),
+                                    color = Color(0xFFFF2A4B),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = musician.name,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = musician.instrument,
+                                fontSize = 11.sp,
+                                color = Color(0xFFB8B8C2),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = "Community Feed",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            feedPosts.forEach { post ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF23232D),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .background(Color(0xFFFF2A4B).copy(alpha = 0.2f), shape = CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = post.author.take(1),
+                                    color = Color(0xFFFF2A4B),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column {
+                                Text(
+                                    text = post.author,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = "${post.role} • ${post.time}",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFFB8B8C2)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = post.content,
+                            fontSize = 14.sp,
+                            color = Color(0xFFE0E0E6),
+                            lineHeight = 18.sp
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.FavoriteBorder,
+                                contentDescription = "Like",
+                                tint = Color(0xFFFF2A4B),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("${post.likes} likes", fontSize = 12.sp, color = Color(0xFFB8B8C2))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -746,26 +1019,119 @@ fun ProfileScreen(accountType: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            text = "Profile Screen",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        if (accountType != null) {
+        Box(
+            modifier = Modifier
+                .size(90.dp)
+                .background(Color(0xFFFF2A4B), shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
             Text(
-                text = "Account Type: $accountType",
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "JS",
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
             )
         }
 
-        if (accountType == "Musician") {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "John Smith",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Lead Guitarist & Vocalist",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFFFF2A4B)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "📍 Milan, Italy",
+                fontSize = 13.sp,
+                color = Color(0xFFB8B8C2)
+            )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = Color(0xFF23232D),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceAround
+            ) {
+                ProfileStatItem("Connections", "142")
+                ProfileStatItem("Gigs Played", "18")
+                ProfileStatItem("Rating", "4.9 ★")
+            }
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = Color(0xFF23232D),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "About Me",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Passionate guitarist and vocalist with 8+ years of stage experience. Looking to connect with local indie rock bands, gig venues, and music schools for collaborations.",
+                    fontSize = 14.sp,
+                    color = Color(0xFFB8B8C2),
+                    lineHeight = 20.sp
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Skills & Genres",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("Electric Guitar", "Vocalist", "Rock & Blues", "Songwriting").forEach { skill ->
+                    Surface(
+                        color = Color(0xFFFF2A4B).copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = skill,
+                            color = Color(0xFFFF2A4B),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        if (accountType == "Musician" || accountType == null) {
             Button(
                 onClick = { /* Handle Create Band */ },
                 modifier = Modifier
@@ -788,14 +1154,341 @@ fun ProfileScreen(accountType: String? = null) {
 }
 
 @Composable
-fun DirectMessagesScreen() {
+private fun ProfileStatItem(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = "Direct Messages Screen",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground
+        Text(text = value, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(text = label, fontSize = 12.sp, color = Color(0xFFB8B8C2))
+    }
+}
+
+@Composable
+fun DirectMessagesScreen() {
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedChat by remember { mutableStateOf<ChatConversation?>(null) }
+
+    val conversations = remember {
+        mutableStateListOf(
+            ChatConversation(
+                id = "1",
+                name = "The Midnight Echoes",
+                avatarInitials = "ME",
+                lastMessage = "Hey John! Are you available to join our rehearsal this Thursday at 8 PM?",
+                time = "10:42 AM",
+                unreadCount = 2,
+                isOnline = true,
+                messages = listOf(
+                    ChatMessage("The Midnight Echoes", "Hey John! We saw your profile on InBand.", "10:30 AM", false),
+                    ChatMessage("John Smith", "Hey guys! Thanks for reaching out. What kind of project is it?", "10:35 AM", true),
+                    ChatMessage("The Midnight Echoes", "Hey John! Are you available to join our rehearsal this Thursday at 8 PM?", "10:42 AM", false)
+                )
+            ),
+            ChatConversation(
+                id = "2",
+                name = "Rock Academy Milan",
+                avatarInitials = "RA",
+                lastMessage = "Thanks for your inquiry! The Masterclass starts next Monday.",
+                time = "Yesterday",
+                messages = listOf(
+                    ChatMessage("John Smith", "Hello, do you have available slots for the masterclass?", "Yesterday 4:00 PM", true),
+                    ChatMessage("Rock Academy Milan", "Thanks for your inquiry! The Masterclass starts next Monday.", "Yesterday 4:15 PM", false)
+                )
+            ),
+            ChatConversation(
+                id = "3",
+                name = "Blue Note Venue",
+                avatarInitials = "BN",
+                lastMessage = "We reviewed your promo video. We'd love to host your gig on June 15th!",
+                time = "May 18",
+                messages = listOf(
+                    ChatMessage("Blue Note Venue", "We reviewed your promo video. We'd love to host your gig on June 15th!", "May 18", false)
+                )
+            ),
+            ChatConversation(
+                id = "4",
+                name = "Sarah Miller",
+                avatarInitials = "SM",
+                lastMessage = "Sounds great! Send over the chord progression when you can.",
+                time = "May 15",
+                messages = listOf(
+                    ChatMessage("John Smith", "Hey Sarah, want to collaborate on a new track?", "May 15", true),
+                    ChatMessage("Sarah Miller", "Sounds great! Send over the chord progression when you can.", "May 15", false)
+                )
+            )
         )
+    }
+
+    if (selectedChat != null) {
+        val currentChat = selectedChat!!
+        var replyText by remember { mutableStateOf("") }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
+                .background(Color(0xFF17171D))
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF23232D),
+                shadowElevation = 4.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { selectedChat = null }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(Color(0xFFFF2A4B), shape = CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = currentChat.avatarInitials,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = currentChat.name,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = if (currentChat.isOnline) "Online" else "Offline",
+                            fontSize = 12.sp,
+                            color = if (currentChat.isOnline) Color(0xFF4CAF50) else Color(0xFFB8B8C2)
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                currentChat.messages.forEach { msg ->
+                    val isMe = msg.isFromMe
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(
+                                topStart = 16.dp,
+                                topEnd = 16.dp,
+                                bottomStart = if (isMe) 16.dp else 4.dp,
+                                bottomEnd = if (isMe) 4.dp else 16.dp
+                            ),
+                            color = if (isMe) Color(0xFFFF2A4B) else Color(0xFF2D2D3A)
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp)) {
+                                Text(
+                                    text = msg.text,
+                                    fontSize = 14.sp,
+                                    color = Color.White
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = msg.time,
+                                    fontSize = 10.sp,
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.align(Alignment.End)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color(0xFF23232D)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = replyText,
+                        onValueChange = { replyText = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Write a message...") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color(0xFF17171D),
+                            unfocusedContainerColor = Color(0xFF17171D),
+                            focusedIndicatorColor = Color(0xFFFF2A4B),
+                            unfocusedIndicatorColor = Color.Transparent
+                        )
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    IconButton(
+                        onClick = {
+                            if (replyText.isNotBlank()) {
+                                val newMsg = ChatMessage("John Smith", replyText, "Just now", true)
+                                val updatedMessages = currentChat.messages + newMsg
+                                val updatedChat = currentChat.copy(messages = updatedMessages, lastMessage = replyText, time = "Just now")
+                                val idx = conversations.indexOfFirst { it.id == currentChat.id }
+                                if (idx != -1) {
+                                    conversations[idx] = updatedChat
+                                    selectedChat = updatedChat
+                                }
+                                replyText = ""
+                            }
+                        },
+                        modifier = Modifier
+                            .background(Color(0xFFFF2A4B), shape = CircleShape)
+                            .size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "Send",
+                            tint = Color.White
+                        )
+                    }
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "Direct Messages",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search messages...") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = Color(0xFFB8B8C2)
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color(0xFF23232D),
+                    unfocusedContainerColor = Color(0xFF23232D),
+                    focusedIndicatorColor = Color(0xFFFF2A4B),
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val filteredList = conversations.filter {
+                    it.name.contains(searchQuery, ignoreCase = true) ||
+                            it.lastMessage.contains(searchQuery, ignoreCase = true)
+                }
+
+                filteredList.forEach { chat ->
+                    Surface(
+                        onClick = { selectedChat = chat },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF23232D),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .background(Color(0xFFFF2A4B), shape = CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = chat.avatarInitials,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = chat.name,
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                    Text(
+                                        text = chat.time,
+                                        fontSize = 12.sp,
+                                        color = Color(0xFFB8B8C2)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = chat.lastMessage,
+                                    fontSize = 13.sp,
+                                    color = Color(0xFFB8B8C2),
+                                    maxLines = 1
+                                )
+                            }
+                            if (chat.unreadCount > 0) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .background(Color(0xFFFF2A4B), shape = CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = chat.unreadCount.toString(),
+                                        color = Color.White,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
